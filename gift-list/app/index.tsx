@@ -1,15 +1,85 @@
-import { Text, View } from "react-native";
+import { Person, PersonList } from "@/lib/database";
+import { EditPersonModal } from "@/lib/editPersonModal";
+import { useEffect, useState } from "react";
+import {View, StyleSheet, TouchableOpacity, FlatList, Text } from "react-native";
+import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 
 export default function Index() {
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingPerson, setEditingPerson] = useState<Person | null>(null);
+  const [persons, setPersons] = useState<Person[]>([]);
+
+  const [personList] = useState(new PersonList());
+
+  useEffect(() => {
+    setPersons(personList.getAll());
+  }, [personList]);
+
+  const openAddModal = () => {
+    const newPerson = new Person();
+    setEditingPerson(newPerson);
+    setModalVisible(true);
+  };
+
+  const openEditModal = (person: Person) => {
+    setEditingPerson(person);
+    setModalVisible(true);
+  };
+
+  const submitEdit = (person: Person) => {
+    personList.upsertPerson(person);
+    setModalVisible(false);
+  };
+
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Text>Edit app/index.tsx to edit this screen.</Text>
+    <View style={styles.container}>
+      <TouchableOpacity style={styles.fab} onPress={() => openAddModal()}>
+        <FontAwesome6 name="plus" size={24} color="white"/>
+      </TouchableOpacity>
+
+      <FlatList
+        data={persons}
+        keyExtractor={(item) => item.uuid}
+        renderItem={({ item }) => (
+          <TouchableOpacity style={styles.personItem} onPress={() => openEditModal(item)}>
+            <Text style={styles.personName}>{item.name || 'Unnamed'}</Text>
+          </TouchableOpacity>
+        )}
+      />
+
+      <EditPersonModal visible={modalVisible} onClose={() => setModalVisible(false)} editingPerson={editingPerson} onSubmit={(person) => submitEdit(person)}/>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  fab: {
+    position: 'absolute',
+    bottom: 30,
+    right: 30,
+    backgroundColor: '#6200ee', // Material purple
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5, // Android shadow
+    shadowColor: '#000', // iOS shadow
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 3,
+  },
+  personItem: {
+    padding: 15,
+    borderBottomWidth: 1,
+    borderColor: '#eee',
+  },
+  personName: {
+    fontSize: 16,
+  }
+});
