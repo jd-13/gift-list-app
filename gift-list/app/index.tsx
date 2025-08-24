@@ -12,6 +12,13 @@ export default function Index() {
   const [personList] = useState(new PersonList());
 
   useEffect(() => {
+    // Load saved data on mount
+    personList.loadFromStorage().then(() => {
+      setPersons(personList.getAll());
+    });
+  }, []);
+
+  useEffect(() => {
     setPersons(personList.getAll());
   }, [personList]);
 
@@ -29,6 +36,7 @@ export default function Index() {
   const submitEdit = (person: Person) => {
     personList.upsertPerson(person);
     setModalVisible(false);
+    personList.saveToStorage();
   };
 
   return (

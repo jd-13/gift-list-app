@@ -1,4 +1,5 @@
 import uuid from "react-native-uuid";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export class Person {
   uuid: string = uuid.v4().toString();
@@ -22,5 +23,26 @@ export class PersonList {
 
   getAll() {
     return this.people;
+  }
+
+  async saveToStorage() {
+    try {
+      const json = JSON.stringify(this.people);
+      await AsyncStorage.setItem('@PersonList', json);
+      console.log('PersonList saved!');
+    } catch (e) {
+      console.error('Failed to save PersonList:', e);
+    }
+  }
+
+  async loadFromStorage() {
+    try {
+      const json = await AsyncStorage.getItem('@PersonList');
+      if (json) {
+        this.people = JSON.parse(json);
+      }
+    } catch (e) {
+      console.error('Failed to load PersonList:', e);
+    }
   }
 }
