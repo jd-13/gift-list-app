@@ -5,6 +5,37 @@ import {View, StyleSheet, TouchableOpacity, FlatList, Text } from "react-native"
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { getReadableDate } from "@/lib/utils";
 
+function sortPersonsByDate(persons: Person[]) {
+  // Sort persons by date (ignoring year), soonest first, null dates last
+  // Dates that have already occurred this year should be moved to the end of the list
+  const currentMonthDay: number = (new Date().getMonth() + 1) * 100 + new Date().getDate();
+
+  persons.sort((a: Person, b: Person) => {
+    if (a.date && b.date) {
+      const aMonthDay = (a.date.getMonth() + 1) * 100 + a.date.getDate();
+      const bMonthDay = (b.date.getMonth() + 1) * 100 + b.date.getDate();
+      const aPast = aMonthDay < currentMonthDay;
+      const bPast = bMonthDay < currentMonthDay;
+
+      if (aPast && !bPast) {
+        return 1;
+      } else if (!aPast && bPast) {
+        return -1;
+      } else {
+        return aMonthDay - bMonthDay;
+      }
+    } else if (a.date) {
+      return -1;
+    } else if (b.date) {
+      return 1;
+    } else {
+      return 0;
+    }
+  });
+
+  return persons;
+}
+
 export default function Index() {
   const [modalVisible, setModalVisible] = useState(false);
   const [editingPerson, setEditingPerson] = useState<Person>(new Person());
@@ -15,13 +46,10 @@ export default function Index() {
   useEffect(() => {
     // Load saved data on mount
     personList.loadFromStorage().then(() => {
-      setPersons(personList.getAll());
+      setPersons(sortPersonsByDate(personList.getAll()));
     });
   }, []);
 
-  useEffect(() => {
-    setPersons(personList.getAll());
-  }, [personList]);
 
   const openAddModal = () => {
     setEditingPerson(new Person());
@@ -36,15 +64,15 @@ export default function Index() {
   const submitEdit = (person: Person) => {
     personList.upsertPerson(person);
     setModalVisible(false);
+    setPersons(sortPersonsByDate(personList.getAll()));
     personList.saveToStorage();
   };
 
   const onDelete = (uuid: string) => {
     personList.deletePerson(uuid);
-    setPersons(personList.getAll());
+    setPersons(sortPersonsByDate(personList.getAll()));
     personList.saveToStorage();
   };
-
 
   return (
     <View style={styles.container}>
@@ -56,7 +84,7 @@ export default function Index() {
         data={persons}
         keyExtractor={(item) => item.uuid}
         renderItem={({ item }) => (
-          <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', width: '100%'}}>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
             <TouchableOpacity style={styles.personItem} onPress={() => openEditModal(item)}>
               <Text style={styles.personName}>{item.name || "No name set"}</Text>
               <Text style={styles.personDate}>{item.date ? getReadableDate(item.date, item.useYear) : "No birthday set"}</Text>

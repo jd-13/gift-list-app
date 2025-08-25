@@ -28,7 +28,7 @@ export class PersonList {
   }
 
   getAll() {
-    return this.people;
+    return this.people.slice();
   }
 
   async saveToStorage() {
