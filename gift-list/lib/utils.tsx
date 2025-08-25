@@ -29,12 +29,12 @@ function calculateAnniversary(date: Date): number {
   const today: Date = new Date();
   let years: number = today.getFullYear() - date.getFullYear();
 
-  const hasBirthdayPassedThisYear =
+  const hasDatePassedThisYear =
     today.getMonth() > date.getMonth() ||
     (today.getMonth() === date.getMonth() && today.getDate() >= date.getDate());
 
-  if (!hasBirthdayPassedThisYear) {
-    years--;
+  if (hasDatePassedThisYear) {
+    years++;
   }
   return years;
 }
