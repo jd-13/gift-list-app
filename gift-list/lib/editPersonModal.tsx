@@ -67,7 +67,7 @@ export function EditPersonModal({ visible, onClose, editingPerson, onSubmit }: E
       <View style={styles.modalBackground}>
         <View style={styles.modalContent}>
           <Text style={styles.title}>
-            {editingPerson?.name !== "" ? "Add Person" : "Edit Person"}
+            {editingPerson?.name === "" ? "Add Person" : "Edit Person"}
           </Text>
 
           <TextInput style={styles.input} placeholder="Enter name" value={name} onChangeText={setName}/>
