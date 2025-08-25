@@ -39,6 +39,13 @@ export default function Index() {
     personList.saveToStorage();
   };
 
+  const onDelete = (uuid: string) => {
+    personList.deletePerson(uuid);
+    setPersons(personList.getAll());
+    personList.saveToStorage();
+  };
+
+
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.fab} onPress={() => openAddModal()}>
@@ -49,10 +56,15 @@ export default function Index() {
         data={persons}
         keyExtractor={(item) => item.uuid}
         renderItem={({ item }) => (
-          <TouchableOpacity style={styles.personItem} onPress={() => openEditModal(item)}>
-            <Text style={styles.personName}>{item.name || "No name set"}</Text>
-            <Text style={styles.personDate}>{item.date ? getReadableDate(item.date, item.useYear) : "No birthday set"}</Text>
-          </TouchableOpacity>
+          <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', width: '100%'}}>
+            <TouchableOpacity style={styles.personItem} onPress={() => openEditModal(item)}>
+              <Text style={styles.personName}>{item.name || "No name set"}</Text>
+              <Text style={styles.personDate}>{item.date ? getReadableDate(item.date, item.useYear) : "No birthday set"}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.deleteButton} onPress={() => onDelete(item.uuid)}>
+              <FontAwesome6 name="trash" size={24} color="grey"/>
+            </TouchableOpacity>
+          </View>
         )}
       />
 
@@ -94,5 +106,10 @@ const styles = StyleSheet.create({
   personDate: {
     fontSize: 12,
     color: '#666',
+  },
+  deleteButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 80,
   },
 });

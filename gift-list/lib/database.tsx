@@ -23,6 +23,10 @@ export class PersonList {
     }
   }
 
+  deletePerson(uuid: string) {
+    this.people = this.people.filter(p => p.uuid !== uuid);
+  }
+
   getAll() {
     return this.people;
   }
