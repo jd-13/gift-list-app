@@ -3,6 +3,7 @@ import { EditPersonModal } from "@/lib/editPersonModal";
 import { useEffect, useState } from "react";
 import {View, StyleSheet, TouchableOpacity, FlatList, Text } from "react-native";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
+import { getReadableDate } from "@/lib/utils";
 
 export default function Index() {
   const [modalVisible, setModalVisible] = useState(false);
@@ -51,6 +52,7 @@ export default function Index() {
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.personItem} onPress={() => openEditModal(item)}>
             <Text style={styles.personName}>{item.name || 'Unnamed'}</Text>
+            <Text style={styles.personDate}>{item.date ? getReadableDate(item.date) : "No birthday set"}</Text>
           </TouchableOpacity>
         )}
       />
@@ -89,5 +91,9 @@ const styles = StyleSheet.create({
   },
   personName: {
     fontSize: 16,
-  }
+  },
+  personDate: {
+    fontSize: 12,
+    color: '#666',
+  },
 });

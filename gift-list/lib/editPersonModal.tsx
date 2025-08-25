@@ -1,7 +1,8 @@
-import { Modal, TextInput, TouchableOpacity } from "react-native";
+import { Modal, Platform, TextInput, TouchableOpacity } from "react-native";
 import { View, Text, Button, StyleSheet } from "react-native";
 import { Person } from "./database";
 import { useEffect, useState } from "react";
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 type EditPersonModalProps = {
   visible: boolean;
@@ -11,23 +12,46 @@ type EditPersonModalProps = {
 };
 
 export function EditPersonModal({ visible, onClose, editingPerson, onSubmit }: EditPersonModalProps) {
-  const [name, setName] = useState('');
+  const [name, setName] = useState("");
+  const [birthday, setBirthday] = useState<Date | null>(null);
+  const [showPicker, setShowPicker] = useState(false);
 
   useEffect(() => {
     // Populate name if editing an existing person
     if (editingPerson?.name) {
       setName(editingPerson.name);
+      if (editingPerson.date) {
+        const [month, day] = editingPerson.date.split('-');
+        const date = new Date(2000, parseInt(month) - 1, parseInt(day)); // dummy year
+        setBirthday(date);
+      } else {
+        setBirthday(null);
+      }
     } else {
       setName("");
     }
   }, [editingPerson, visible]);
 
+  const onDateChange = (event: any, selectedDate?: Date) => {
+    setShowPicker(Platform.OS === 'ios'); // iOS keeps picker open
+    if (selectedDate) {
+      setBirthday(selectedDate);
+    }
+  };
+
   const handleSubmit = () => {
     if (editingPerson) {
       editingPerson.name = name;
+      if (birthday) {
+        const month = (birthday.getMonth() + 1).toString().padStart(2, '0');
+        const day = birthday.getDate().toString().padStart(2, '0');
+        editingPerson.date = `${month}-${day}`;
+      } else {
+        editingPerson.date = "";
+      }
       onSubmit(editingPerson);
     }
-    
+
     setName('');
   };
 
@@ -41,10 +65,25 @@ export function EditPersonModal({ visible, onClose, editingPerson, onSubmit }: E
       <View style={styles.modalBackground}>
         <View style={styles.modalContent}>
           <Text style={styles.title}>
-            {editingPerson ? 'Edit Person' : 'Add Person'}
+            {editingPerson?.name !== "" ? "Add Person" : "Edit Person"}
           </Text>
 
           <TextInput style={styles.input} placeholder="Enter name" value={name} onChangeText={setName}/>
+
+          <TouchableOpacity style={styles.dateButton} onPress={() => setShowPicker(true)}>
+            <Text style={styles.dateText}>
+              {birthday ? `${birthday.getMonth() + 1}/${birthday.getDate()}` : "Select Birthday"}
+            </Text>
+          </TouchableOpacity>
+
+          {showPicker && (
+            <DateTimePicker
+              value={birthday || new Date(2000, 0, 1)}
+              mode="date"
+              display="spinner"
+              onChange={onDateChange}
+            />
+          )}
 
           <View style={styles.buttonRow}>
             <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={onClose}>
@@ -114,5 +153,16 @@ const styles = StyleSheet.create({
   buttonText: {
     color: 'white',
     fontWeight: 'bold',
+  },
+  dateButton: {
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    marginBottom: 20,
+    alignItems: 'center'
+  },
+  dateText: {
+    fontSize: 16
   },
 });

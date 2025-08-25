@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export class Person {
   uuid: string = uuid.v4().toString();
   name: string = "";
-  date: Date | null = null;
+  date: string = ""; // MM-DD format
 
   constructor() {}
 }
