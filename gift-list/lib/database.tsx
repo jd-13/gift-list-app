@@ -6,6 +6,7 @@ export class Person {
   name: string = "";
   date: Date | null = null;
   useYear: boolean = false;
+  giftIdeas: string = "";
 
   constructor() {}
 }

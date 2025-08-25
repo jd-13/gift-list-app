@@ -14,16 +14,13 @@ type EditPersonModalProps = {
 export function EditPersonModal({ visible, onClose, editingPerson, onSubmit }: EditPersonModalProps) {
   const [name, setName] = useState("");
   const [birthday, setBirthday] = useState<Date | null>(null);
-  const [useYear, setUseYear] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
+  const [useYear, setUseYear] = useState(false);
+  const [giftIdeas, setGiftIdeas] = useState("");
 
   useEffect(() => {
     // Populate name if editing an existing person
-    if (editingPerson.name) {
-      setName(editingPerson.name);
-    } else {
-      setName("");
-    }
+    setName(editingPerson.name);
 
     if (editingPerson.date) {
       setBirthday(editingPerson.date);
@@ -32,6 +29,8 @@ export function EditPersonModal({ visible, onClose, editingPerson, onSubmit }: E
     }
 
     setUseYear(editingPerson.useYear);
+
+    setGiftIdeas(editingPerson.giftIdeas);
   }, [editingPerson, visible]);
 
   const onDateChange = (event: any, selectedDate?: Date) => {
@@ -52,6 +51,8 @@ export function EditPersonModal({ visible, onClose, editingPerson, onSubmit }: E
     }
 
     editingPerson.useYear = useYear;
+
+    editingPerson.giftIdeas = giftIdeas;
 
     onSubmit(editingPerson);
   };
@@ -96,6 +97,16 @@ export function EditPersonModal({ visible, onClose, editingPerson, onSubmit }: E
             />
           </View>
 
+          <TextInput
+            style={styles.giftIdeas}
+            placeholder="Add gift ideas here"
+            value={giftIdeas}
+            onChangeText={setGiftIdeas}
+            multiline={true}
+            numberOfLines={4}
+            textAlignVertical="top"
+          />
+
           <View style={styles.buttonRow}>
             <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={onClose}>
               <Text style={styles.buttonText}>Cancel</Text>
@@ -119,7 +130,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   modalContent: {
-    width: 320,
+    width: "90%",
+    height: "80%",
     padding: 20,
     backgroundColor: 'white',
     borderRadius: 12,
@@ -128,6 +140,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
+    display: 'flex',
   },
   title: {
     fontSize: 18,
@@ -184,5 +197,14 @@ const styles = StyleSheet.create({
   },
   switchLabel: {
     fontSize: 16
+  },
+  giftIdeas: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    padding: 10,
+    minHeight: 80,
+    marginBottom: 15,
+    flex: 1,
   },
 });
