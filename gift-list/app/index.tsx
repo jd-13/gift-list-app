@@ -7,7 +7,7 @@ import { getReadableDate } from "@/lib/utils";
 
 export default function Index() {
   const [modalVisible, setModalVisible] = useState(false);
-  const [editingPerson, setEditingPerson] = useState<Person | null>(null);
+  const [editingPerson, setEditingPerson] = useState<Person>(new Person());
   const [persons, setPersons] = useState<Person[]>([]);
 
   const [personList] = useState(new PersonList());
@@ -24,8 +24,7 @@ export default function Index() {
   }, [personList]);
 
   const openAddModal = () => {
-    const newPerson = new Person();
-    setEditingPerson(newPerson);
+    setEditingPerson(new Person());
     setModalVisible(true);
   };
 
@@ -51,8 +50,8 @@ export default function Index() {
         keyExtractor={(item) => item.uuid}
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.personItem} onPress={() => openEditModal(item)}>
-            <Text style={styles.personName}>{item.name || 'Unnamed'}</Text>
-            <Text style={styles.personDate}>{item.date ? getReadableDate(item.date) : "No birthday set"}</Text>
+            <Text style={styles.personName}>{item.name || "No name set"}</Text>
+            <Text style={styles.personDate}>{item.date ? getReadableDate(item.date, item.useYear) : "No birthday set"}</Text>
           </TouchableOpacity>
         )}
       />

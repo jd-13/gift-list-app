@@ -4,7 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export class Person {
   uuid: string = uuid.v4().toString();
   name: string = "";
-  date: string = ""; // MM-DD format
+  date: Date | null = null;
+  useYear: boolean = false;
 
   constructor() {}
 }
@@ -39,7 +40,12 @@ export class PersonList {
     try {
       const json = await AsyncStorage.getItem('@PersonList');
       if (json) {
-        this.people = JSON.parse(json);
+        this.people = JSON.parse(json, (key, value) => {
+          if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
+            return new Date(value);
+          }
+          return value;
+        });
       }
     } catch (e) {
       console.error('Failed to load PersonList:', e);
