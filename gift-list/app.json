@@ -17,7 +17,7 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.anonymous.giftlist"
+      "package": "com.jackdevlin.giftlist"
     },
     "web": {
       "bundler": "metro",
