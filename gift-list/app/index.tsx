@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {View, StyleSheet, TouchableOpacity, FlatList, Text } from "react-native";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { getReadableDate } from "@/lib/utils";
+import { GestureHandlerRootView, Swipeable } from "react-native-gesture-handler";
 
 function sortPersonsByDate(persons: Person[]) {
   // Sort persons by date (ignoring year), soonest first, null dates last
@@ -75,29 +76,34 @@ export default function Index() {
   };
 
   return (
-    <View style={styles.container}>
+    <GestureHandlerRootView style={styles.container}>
       <TouchableOpacity style={styles.fab} onPress={() => openAddModal()}>
         <FontAwesome6 name="plus" size={24} color="white"/>
       </TouchableOpacity>
 
-      <FlatList
+      <FlatList style={{width: "100%"}}
         data={persons}
         keyExtractor={(item) => item.uuid}
         renderItem={({ item }) => (
-          <View style={{flexDirection: 'row', alignItems: 'center'}}>
-            <TouchableOpacity style={styles.personItem} onPress={() => openEditModal(item)}>
-              <Text style={styles.personName}>{item.name || "No name set"}</Text>
-              <Text style={styles.personDate}>{item.date ? getReadableDate(item.date, item.useYear) : "No birthday set"}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.deleteButton} onPress={() => onDelete(item.uuid)}>
-              <FontAwesome6 name="trash" size={24} color="grey"/>
-            </TouchableOpacity>
-          </View>
+          <Swipeable
+            renderRightActions={() => (
+              <TouchableOpacity style={styles.deleteButton} onPress={() => onDelete(item.uuid)}>
+                <FontAwesome6 name="trash" size={24} color="grey"/>
+              </TouchableOpacity>
+            )}
+          >
+            <View>
+              <TouchableOpacity style={styles.personItem} onPress={() => openEditModal(item)}>
+                <Text style={styles.personName}>{item.name || "No name set"}</Text>
+                <Text style={styles.personDate}>{item.date ? getReadableDate(item.date, item.useYear) : "No birthday set"}</Text>
+              </TouchableOpacity>
+            </View>
+          </Swipeable>
         )}
       />
 
       <EditPersonModal visible={modalVisible} onClose={() => setModalVisible(false)} editingPerson={editingPerson} onSubmit={(person) => submitEdit(person)}/>
-    </View>
+    </GestureHandlerRootView>
   );
 }
 
@@ -122,6 +128,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 3,
+    zIndex: 100,
   },
   personItem: {
     padding: 15,
@@ -130,10 +137,12 @@ const styles = StyleSheet.create({
   },
   personName: {
     fontSize: 16,
+    textAlign: 'center',
   },
   personDate: {
     fontSize: 12,
     color: '#666',
+    textAlign: 'center',
   },
   deleteButton: {
     justifyContent: 'center',
