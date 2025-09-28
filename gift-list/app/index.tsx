@@ -93,6 +93,9 @@ export default function Index() {
             )}
           >
             <View>
+              {item.giftIdeas === "" && (
+                <FontAwesome6 name="exclamation" size={24} color="grey" style={styles.exclamationIcon} />
+              )}
               <TouchableOpacity style={styles.personItem} onPress={() => openEditModal(item)}>
                 <Text style={styles.personName}>{item.name || "No name set"}</Text>
                 <Text style={styles.personDate}>{item.date ? getReadableDate(item.date, item.useYear) : "No birthday set"}</Text>
@@ -148,5 +151,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     width: 80,
+  },
+  exclamationIcon: {
+    position: 'absolute',
+    left: 16,
+    top: '50%',
+    marginTop: -12, // half icon size to center vertically
+    zIndex: 2,
   },
 });
