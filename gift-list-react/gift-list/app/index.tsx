@@ -5,6 +5,16 @@ import {View, StyleSheet, TouchableOpacity, FlatList, Text } from "react-native"
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { getReadableDate } from "@/lib/utils";
 import { GestureHandlerRootView, Swipeable } from "react-native-gesture-handler";
+import * as Notifications from 'expo-notifications';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
 
 function sortPersonsByDate(persons: Person[]) {
   // Sort persons by date (ignoring year), soonest first, null dates last
@@ -62,17 +72,64 @@ export default function Index() {
     setModalVisible(true);
   };
 
+  const setNotifications = () => {
+    // Clear all existing notifications
+    Notifications.cancelAllScheduledNotificationsAsync();
+
+    // Schedule notifications for each person with a date
+    persons.forEach((person) => {
+      if (person.date) {
+        const now = new Date();
+        let nextBirthday = new Date(person.date);
+        nextBirthday.setFullYear(now.getFullYear());
+
+        // If birthday has already occurred this year, set for next year
+        if (nextBirthday < now) {
+          nextBirthday.setFullYear(now.getFullYear() + 1);
+        }
+
+        // Schedule notification for one month before birthday
+        const monthNotificationDate = new Date(nextBirthday);
+        monthNotificationDate.setMonth(monthNotificationDate.getMonth() - 1);
+
+        Notifications.scheduleNotificationAsync({
+          content: {
+            title: `Birthday in one month"}`,
+            body: person.name ? `${person.name} (${getReadableDate(person.date, person.useYear)})` : "",
+            sound: true,
+          },
+          trigger: {date: monthNotificationDate, type: Notifications.SchedulableTriggerInputTypes.DATE},
+        });
+
+        // Schedule notification for one week before birthday
+        const weekNotificationDate = new Date(nextBirthday);
+        weekNotificationDate.setDate(weekNotificationDate.getDate() - 7);
+
+        Notifications.scheduleNotificationAsync({
+          content: {
+            title: `Birthday in one week"}`,
+            body: person.name ? `${person.name} (${getReadableDate(person.date, person.useYear)})` : "",
+            sound: true,
+          },
+          trigger: {date: weekNotificationDate, type: Notifications.SchedulableTriggerInputTypes.DATE},
+        });
+      }
+    });
+  };
+
   const submitEdit = (person: Person) => {
     personList.upsertPerson(person);
     setModalVisible(false);
     setPersons(sortPersonsByDate(personList.getAll()));
     personList.saveToStorage();
+    setNotifications();
   };
 
   const onDelete = (uuid: string) => {
     personList.deletePerson(uuid);
     setPersons(sortPersonsByDate(personList.getAll()));
     personList.saveToStorage();
+    setNotifications();
   };
 
   return (
